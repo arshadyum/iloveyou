@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Scratch Love 💖</title>
+
+<style>
+  body {
+    margin: 0;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    background: linear-gradient(135deg, #ff9a9e, #fad0c4);
+    font-family: 'Segoe UI', sans-serif;
+  }
+
+  input {
+    padding: 10px;
+    border-radius: 10px;
+    border: none;
+    margin-bottom: 10px;
+    text-align: center;
+  }
+
+  .container {
+    position: relative;
+    width: 320px;
+    height: 220px;
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+  }
+
+  #message {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    background: radial-gradient(circle, #fff 0%, #ffe6eb 100%);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 26px;
+    font-weight: bold;
+    color: #ff4d6d;
+    text-align: center;
+    padding: 10px;
+  }
+
+  canvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+  }
+
+  .heart {
+    position: fixed;
+    color: red;
+    font-size: 20px;
+    animation: float 4s linear infinite;
+  }
+
+  @keyframes float {
+    0% {transform: translateY(0);}
+    100% {transform: translateY(-100vh);}
+  }
+</style>
+</head>
+
+<body>
+
+<input type="text" id="nameInput" placeholder="Enter name ❤️" />
+
+<div class="container">
+  <div id="message">I ❤️ Love You</div>
+  <canvas id="scratchCanvas"></canvas>
+</div>
+
+<script>
+  const canvas = document.getElementById("scratchCanvas");
+  const ctx = canvas.getContext("2d");
+  const message = document.getElementById("message");
+  const nameInput = document.getElementById("nameInput");
+
+  canvas.width = 320;
+  canvas.height = 220;
+
+  const gradient = ctx.createLinearGradient(0,0,320,220);
+  gradient.addColorStop(0, "#ff758c");
+  gradient.addColorStop(1, "#ff7eb3");
+
+  ctx.fillStyle = gradient;
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  ctx.globalCompositeOperation = "destination-out";
+
+  let isDrawing = false;
+
+  nameInput.addEventListener("input", () => {
+    const name = nameInput.value;
+    message.innerHTML = `I ❤️ Love You ${name}`;
+  });
+
+  function scratch(e) {
+    if (!isDrawing) return;
+
+    const rect = canvas.getBoundingClientRect();
+    const x = (e.clientX || e.touches[0].clientX) - rect.left;
+    const y = (e.clientY || e.touches[0].clientY) - rect.top;
+
+    ctx.beginPath();
+    ctx.arc(x, y, 20, 0, Math.PI * 2);
+    ctx.fill();
+
+    checkReveal();
+  }
+
+  function checkReveal() {
+    const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+    let cleared = 0;
+
+    for (let i = 0; i < pixels.length; i += 4) {
+      if (pixels[i + 3] === 0) cleared++;
+    }
+
+    if (cleared > pixels.length / 4 * 0.6) {
+      launchConfetti();
+    }
+  }
+
+  function launchConfetti() {
+    for (let i = 0; i < 20; i++) {
+      let heart = document.createElement("div");
+      heart.innerHTML = "❤️";
+      heart.className = "heart";
+      heart.style.left = Math.random() * window.innerWidth + "px";
+      document.body.appendChild(heart);
+
+      setTimeout(() => heart.remove(), 4000);
+    }
+  }
+
+  canvas.addEventListener("mousedown", () => isDrawing = true);
+  canvas.addEventListener("mouseup", () => isDrawing = false);
+  canvas.addEventListener("mousemove", scratch);
+
+  canvas.addEventListener("touchstart", () => isDrawing = true);
+  canvas.addEventListener("touchend", () => isDrawing = false);
+  canvas.addEventListener("touchmove", scratch);
+</script>
+
+</body>
+</html>
